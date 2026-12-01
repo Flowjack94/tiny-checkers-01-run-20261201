@@ -1,19 +1,18 @@
-import os,json,http.client as H
+import os,json as j,http.client as H
 M=4294967295;V=252645135;O=4042322160;E=16843009;Q=2155905152
-C=(3,4,-4,-5)
-def F(x,d):
- a=x&~(E if d%3==0 else Q)
- return(((a&V)<<C[d]|(a&O)<<C[d]+1)&M)if d<2 else((a&V)>>-C[d]|(a&O)>>-C[d]-1)
-I={chr(97+2*c+(r&1))+str(r+1):4*r+c for r in range(8)for c in range(4)}
-K=[15<<4*r for r in range(8)]
+U=lambda x:(((x&~E&V)<<3)|((x&~E&O)<<4))&M
+R=lambda x:(((x&~Q&V)<<4)|((x&~Q&O)<<5))&M
+L=lambda x:((x&~Q&V)>>4)|((x&~Q&O)>>3)
+D=lambda x:((x&~E&V)>>5)|((x&~E&O)>>4)
+F=(U,R,L,D)
 W=(2,4,7,11,16,24)
-S={};n=0
+S={};n=0;KL=[0]*16;HI=[0]*1024
 def J(a,b,c,d,t,q,k,p,y,o):
- e=c|d if t==0 else a|b;z=a|b|c|d;g=(0,1,2,3)if k else((0,1)if t==0 else(2,3));f=0
+ e=c|d if t==0 else a|b;z=a|b|c|d;g=F if k else(F[:2]if t==0 else F[2:]);f=0
  for h in g:
-  m=F(q,h)
+  m=h(q)
   if m&e:
-   l=F(m,h)
+   l=h(m)
    if l&~z:
     j=l.bit_length()-1
     if not k and j>>2==7-7*t:o.append((p+(j,),y|m));f=1;continue
@@ -28,11 +27,11 @@ def G(a,b,c,d,t):
  if o:return o
  z=a|b|c|d;w=a if t==0 else c;v=b if t==0 else d
  for k2,s in enumerate((w,v)):
-  g=(0,1,2,3)if k2 else((0,1)if t==0 else(2,3))
+  g=F if k2 else(F[:2]if t==0 else F[2:])
   while s:
    q=s&-s;s^=q
    for h in g:
-    l=F(q,h)&~z
+    l=h(q)&~z
     if l:o.append(((q.bit_length()-1,l.bit_length()-1),0))
  return o
 def A(a,b,c,d,t,p,y):
@@ -48,8 +47,7 @@ def A(a,b,c,d,t,p,y):
  return a&~y,b&~y,c,d
 def Y(a,b,c,d,t):
  s=(a.bit_count()-c.bit_count())*100+(b.bit_count()-d.bit_count())*275
- s+=sum(W[r]*((a&K[r+1]).bit_count()-(c&K[6-r]).bit_count())for r in range(6))
- s+=8*(((a|b)&0x66000).bit_count()-((c|d)&0x66000).bit_count())
+ s+=sum(W[r]*((a&(15<<4*r+4)).bit_count()-(c&(15<<24-4*r)).bit_count())for r in range(6))
  u=a.bit_count()+b.bit_count()+c.bit_count()+d.bit_count()
  s=s*(72-u)//48
  return s if t==0 else-s
@@ -78,13 +76,15 @@ def Z(a,b,c,d,t,e,x,y,p):
   if f==2 and s<=x:return s
  m=G(a,b,c,d,t)
  if not m:return-100000+p
- m.sort(key=lambda z:(100000 if g and z==g[2] else 0)+1000*z[1].bit_count(),reverse=True)
+ m.sort(key=lambda z:(100000 if g and z==g[2] else 0)+1000*z[1].bit_count()+(10000 if z==KL[p] else 0)+HI[z[0][0]*32+z[0][1]],reverse=True)
  u=-100000;w=m[0];o=x
  for q,z in m:
   A1=A(a,b,c,d,t,q,z);v=-Z(A1[0],A1[1],A1[2],A1[3],1-t,e-1,-y,-x,p+1)
   if v>u:u=v;w=(q,z)
   if v>x:x=v
-  if x>=y:break
+  if x>=y:
+   if not z:KL[p]=(q,z);HI[q[0]*32+q[1]]+=e*e
+   break
  f=2 if u<=o else(1 if u>=y else 0)
  if len(S)>300000:S.clear()
  S[k]=(u,f,w)
@@ -92,12 +92,11 @@ def Z(a,b,c,d,t,e,x,y,p):
 def P(a,b,c,d,t,L):
  global n,B
  r=[]
- for v in L:
-  q=[I[v[i:i+2]]for i in range(0,len(v),2)];y=0
-  for s,e in zip(q,q[1:]):
-   if abs(s-e)in(7,9):y|=1<<(s+e)//2
-  r.append((tuple(q),y,v))
- n=0;u=a.bit_count()+b.bit_count()+c.bit_count()+d.bit_count();B=6000+700*(24-u)
+ for q,y in G(a,b,c,d,t):
+  v=''.join(chr(97+2*(s&3)+((s>>2)&1))+str((s>>2)+1)for s in q)
+  r.append((q,y,v))
+ if not r:return L[0]
+ n=0;u=a.bit_count()+b.bit_count()+c.bit_count()+d.bit_count();B=10000+1000*(24-u)
  w=r[0][2];s={v:0 for _,_,v in r}
  try:
   for e in range(1,13):
@@ -110,10 +109,10 @@ def P(a,b,c,d,t,L):
  except ValueError:pass
  return w
 def main():
- h,p=os.environ['MAKEFUN_ENV_URL'][7:].rstrip('/').split(':')
+ h,p=os.environ['MAKEFUN_ENV_URL'][7:].split(':')
  k=H.HTTPConnection(h,int(p))
  def O(p,o):
-  k.request('POST',p,json.dumps(o),{'Content-Type':'application/json'});r=k.getresponse();return json.loads(r.read())
+  k.request('POST',p,j.dumps(o),{'Content-Type':'application/json'});r=k.getresponse();return j.loads(r.read())
  while 1:
   g=O('/game',{})
   if'game'not in g:break
