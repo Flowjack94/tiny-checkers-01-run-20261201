@@ -122,8 +122,8 @@ def main():
    else:
     p=g['position'].split();B=[0,0,0,0]
     for i,h in enumerate(p[0]):
-     j='bBwW'.find(h)
-     if j>=0:B[j]|=1<<i
+     q='bBwW'.find(h)
+     if q>=0:B[q]|=1<<i
     v=P(*B,0 if p[1]=='b' else 1,L)
    g=O('/move',{'game':g['game'],'move':v})
    if g.get('status')not in('your_move','over'):
