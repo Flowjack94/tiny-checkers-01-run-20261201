@@ -56,11 +56,11 @@ def Z(a,b,c,d,t,e,x,y,p):
  n+=1
  if n>B:raise ValueError
  if e<=0:
-  s=Y(a,b,c,d,t)
-  if s>=y:return y
-  if s>x:x=s
   m=G(a,b,c,d,t);v=[z for z in m if z[1]]
-  if not v:return-100000+p if not m else x
+  if not v:
+   if not m:return-100000+p
+   s=Y(a,b,c,d,t)
+   return y if s>=y else(s if s>x else x)
   m=v
   m.sort(key=lambda z:z[1].bit_count(),reverse=True)
   for q,z in m:
@@ -96,7 +96,7 @@ def P(a,b,c,d,t,L):
   v=''.join(chr(97+2*(s&3)+((s>>2)&1))+str((s>>2)+1)for s in q)
   r.append((q,y,v))
  if not r:return L[0]
- n=0;u=a.bit_count()+b.bit_count()+c.bit_count()+d.bit_count();B=10000+1000*(24-u)
+ n=0;u=a.bit_count()+b.bit_count()+c.bit_count()+d.bit_count();B=7000+700*(24-u)
  w=r[0][2];s={v:0 for _,_,v in r}
  try:
   for e in range(1,13):
