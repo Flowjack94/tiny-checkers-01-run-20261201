@@ -6,7 +6,7 @@ L=lambda x:((x&~Q&V)>>4)|((x&~Q&O)>>3)
 D=lambda x:((x&~E&V)>>5)|((x&~E&O)>>4)
 F=(U,R,L,D)
 W=(2,4,7,11,16,24)
-def H(a,b,c,d,t):
+def C(a,b,c,d,t):
  e=c|d if t==0 else a|b;z=a|b|c|d;m,k=(a,b)if t==0 else(c,d);s=0
  for h in((U,R)if t==0 else(L,D)):s|=h(h(m)&e)
  for h in F:s|=h(h(k)&e)
@@ -61,7 +61,7 @@ def Z(a,b,c,d,t,e,x,y,p):
  n+=1
  if n>B:raise ValueError
  if e<=0:
-  if not H(a,b,c,d,t):
+  if not C(a,b,c,d,t):
    if not G(a,b,c,d,t):return-100000+p
    s=Y(a,b,c,d,t)
    return y if s>=y else(s if s>x else x)
