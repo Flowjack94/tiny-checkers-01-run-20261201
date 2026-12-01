@@ -6,11 +6,6 @@ L=lambda x:((x&~Q&V)>>4)|((x&~Q&O)>>3)
 D=lambda x:((x&~E&V)>>5)|((x&~E&O)>>4)
 F=(U,R,L,D)
 W=(2,4,7,11,16,24)
-def C(a,b,c,d,t):
- e=c|d if t==0 else a|b;z=a|b|c|d;m,k=(a,b)if t==0 else(c,d);s=0
- for h in((U,R)if t==0 else(L,D)):s|=h(h(m)&e)
- for h in F:s|=h(h(k)&e)
- return s&~z
 S={};n=0;KL=[0]*16;HI=[0]*1024
 def J(a,b,c,d,t,q,k,p,y,o):
  e=c|d if t==0 else a|b;z=a|b|c|d;g=F if k else(F[:2]if t==0 else F[2:]);f=0
@@ -61,11 +56,12 @@ def Z(a,b,c,d,t,e,x,y,p):
  n+=1
  if n>B:raise ValueError
  if e<=0:
-  if not C(a,b,c,d,t):
-   if not G(a,b,c,d,t):return-100000+p
+  m=G(a,b,c,d,t);v=[z for z in m if z[1]]
+  if not v:
+   if not m:return-100000+p
    s=Y(a,b,c,d,t)
    return y if s>=y else(s if s>x else x)
-  m=[z for z in G(a,b,c,d,t)if z[1]]
+  m=v
   m.sort(key=lambda z:z[1].bit_count(),reverse=True)
   for q,z in m:
    A1=A(a,b,c,d,t,q,z);u=-Z(A1[0],A1[1],A1[2],A1[3],1-t,0,-y,-x,p+1)
@@ -111,7 +107,7 @@ def P(a,b,c,d,t,L):
    w=z
    if h>99900:break
  except ValueError:pass
- return w if w in L else L[0]
+ return w
 def main():
  h,p=os.environ['MAKEFUN_ENV_URL'][7:].split(':')
  k=H.HTTPConnection(h,int(p))
@@ -130,4 +126,9 @@ def main():
      if q>=0:B[q]|=1<<i
     v=P(*B,0 if p[1]=='b' else 1,L)
    g=O('/move',{'game':g['game'],'move':v})
+   if g.get('status')not in('your_move','over'):
+    for z in L:
+     g=O('/move',{'game':g['game'],'move':z})
+     if g.get('status')in('your_move','over'):break
+    else:break
 main()
